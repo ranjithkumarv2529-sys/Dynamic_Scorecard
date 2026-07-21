@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic CC — Scorecard Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#121212;
+    --navy:#1A1A1A;
+    --blue-primary:#D50000;
+    --blue-bright:#FF5252;
+    --blue-pale:#2a1414;
+    --ice:#202020;
+    --gold:#e8b93f;
+    --white:#ffffff;
+    --ink:#f2f2f2;
+    --ink-soft:#a0a0a0;
+    --line:#303030;
+    --danger:#FF5252;
+    --good:#3fbf6a;
+    --bg:#121212;
+    --card:#1A1A1A;
+    --border:#303030;
+    --primary:#D50000;
+    --secondary:#FF5252;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 8%, rgba(213,0,0,0.20), transparent 45%),
+      radial-gradient(circle at 90% 90%, rgba(255,82,82,0.10), transparent 40%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Barlow', sans-serif;
+    min-height:100vh;
+    padding:20px 16px 60px;
+  }
+  .shell{max-width:1000px;margin:0 auto;}
+
+  /* header */
+  .app-header{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 22px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,0.35);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .brand{
+    font-family:'Teko',sans-serif;
+    font-weight:700;
+    font-size:30px;
+    color:var(--blue-primary);
+    line-height:1;
+  }
+  .brand span{
+    display:block;
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    font-weight:600;
+    margin-top:4px;
+  }
+  .app-nav{display:flex;gap:8px;flex-wrap:wrap;}
+  .nav-btn{
+    font-family:'Teko',sans-serif;
+    font-size:16px;
+    letter-spacing:0.5px;
+    font-weight:600;
+    text-transform:uppercase;
+    padding:9px 16px;
+    border-radius:999px;
+    border:1.5px solid var(--line);
+    background:var(--ice);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .nav-btn.active{
+    background:linear-gradient(135deg,var(--blue-bright),var(--blue-primary));
+    color:var(--white);
+    border-color:transparent;
+  }
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  h2{
+    font-family:'Teko',sans-serif;
+    font-weight:600;
+    font-size:26px;
+    color:var(--ink);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin:6px 0 16px;
+  }
+  h3{
+    font-family:'Teko',sans-serif;
+    font-weight:600;
+    font-size:20px;
+    color:var(--ink);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin:0 0 10px;
+    border-left:4px solid var(--gold);
+    padding-left:10px;
+  }
+
+  /* matches list */
+  .empty-state{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:36px 20px;
+    text-align:center;
+    color:var(--ink-soft);
+    font-style:italic;
+    box-shadow:0 10px 30px -20px rgba(0,0,0,0.4);
+  }
+  .match-list{display:flex;flex-direction:column;gap:12px;}
+  .match-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px 18px;
+    box-shadow:0 10px 30px -20px rgba(0,0,0,0.4);
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    transition:transform 0.15s ease;
+  }
+  .match-card:hover{transform:translateY(-2px);}
+  .match-card .mc-left{display:flex;flex-direction:column;gap:4px;}
+  .match-card .mc-date{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+  }
+  .match-card .mc-title{
+    font-family:'Teko',sans-serif;
+    font-weight:600;
+    font-size:22px;
+    color:var(--ink);
+  }
+  .match-card .mc-venue{font-size:12px;color:var(--ink-soft);}
+  .match-card .mc-result{
+    font-size:13px;
+    font-weight:600;
+    color:var(--blue-primary);
+    background:var(--blue-pale);
+    padding:6px 12px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+
+  /* form */
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px 22px;
+    box-shadow:0 10px 30px -20px rgba(0,0,0,0.45);
+    margin-bottom:16px;
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;font-size:12px;font-weight:600;color:var(--ink);
+    text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1.5px solid var(--line);
+    font-family:'Barlow',sans-serif;
+    font-size:15px;
+    background:var(--ice);
+    color:var(--ink);
+  }
+  .field textarea{resize:vertical;min-height:90px;font-family:'Space Mono',monospace;font-size:13px;}
+  .field .hint{font-size:11px;color:var(--ink-soft);margin-top:5px;font-style:italic;}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--blue-bright);outline-offset:1px;border-color:var(--blue-bright);}
+  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  @media (max-width:700px){ .meta-grid{grid-template-columns:1fr;} }
+
+  .innings-block{margin-bottom:10px;}
+
+  table.entry-table, table.view-table, table.stats-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    margin-bottom:10px;
+  }
+  .entry-table thead th, .view-table thead th, .stats-table thead th{
+    text-align:left;
+    font-family:'Space Mono',monospace;
+    font-size:9.5px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    color:var(--blue-primary);
+    border-bottom:2px solid var(--blue-pale);
+    padding:6px 5px;
+  }
+  .entry-table tbody td, .view-table tbody td, .stats-table tbody td{
+    padding:6px 5px;
+    border-bottom:1px solid var(--border);
+    color:var(--ink);
+  }
+  .entry-table input, .entry-table select{
+    width:100%;
+    padding:6px 7px;
+    border-radius:6px;
+    border:1.5px solid var(--line);
+    background:var(--ice);
+    font-size:13px;
+    color:var(--ink);
+  }
+  .entry-table td:last-child{width:30px;text-align:center;}
+  .remove-row-btn{
+    border:none;background:transparent;color:#a8b6cc;cursor:pointer;font-size:15px;
+  }
+  .remove-row-btn:hover{color:var(--danger);}
+  .add-row-btn{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1.5px dashed var(--blue-bright);
+    background:var(--ice);
+    color:var(--blue-primary);
+    cursor:pointer;
+    margin-bottom:10px;
+  }
+  .add-row-btn:hover{background:var(--blue-pale);}
+
+  .extras-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .extras-row .field{flex:1;min-width:140px;margin-bottom:0;}
+
+  .form-actions{display:flex;gap:10px;margin-top:10px;}
+  .btn-primary, .btn-secondary{
+    flex:1;
+    padding:13px;
+    border-radius:10px;
+    border:none;
+    font-family:'Teko',sans-serif;
+    font-size:19px;
+    letter-spacing:1px;
+    font-weight:600;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--blue-bright),var(--blue-primary));
+    color:var(--white);
+    box-shadow:0 10px 22px -10px rgba(15,76,156,0.7);
+  }
+  .btn-primary:hover{filter:brightness(1.06);}
+  .btn-secondary{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    color:var(--ink-soft);
+  }
+  .btn-secondary:hover{background:var(--ice);}
+
+  /* scorecard view */
+  .sc-banner{
+    background:linear-gradient(135deg,var(--primary),#5a0000);
+    color:var(--white);
+    border-radius:16px;
+    padding:20px 22px;
+    margin-bottom:16px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,0.5);
+  }
+  .sc-banner .sc-date{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    opacity:0.75;
+  }
+  .sc-banner .sc-title{
+    font-family:'Teko',sans-serif;
+    font-weight:700;
+    font-size:32px;
+    margin-top:4px;
+    line-height:1.1;
+  }
+  .sc-banner .sc-venue{font-size:13px;opacity:0.85;margin-top:4px;}
+  .sc-banner .sc-result{
+    margin-top:12px;
+    display:inline-block;
+    background:rgba(255,255,255,0.15);
+    padding:8px 16px;
+    border-radius:999px;
+    font-weight:600;
+    font-size:14px;
+  }
+  .totals-line{
+    font-family:'Teko',sans-serif;
+    font-size:22px;
+    font-weight:600;
+    color:var(--ink);
+    margin:4px 0 10px;
+  }
+  .totals-line span{color:var(--blue-primary);}
+  .sc-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  .sc-actions button{
+    padding:10px 18px;
+    border-radius:999px;
+    font-family:'Teko',sans-serif;
+    font-size:16px;
+    letter-spacing:0.5px;
+    font-weight:600;
+    text-transform:uppercase;
+    cursor:pointer;
+    border:1.5px solid var(--line);
+    background:var(--ice);
+    color:var(--ink-soft);
+  }
+  .sc-actions .edit-btn:hover{border-color:var(--secondary);color:var(--secondary);}
+  .sc-actions .delete-btn:hover{border-color:var(--danger);color:var(--danger);}
+  .sc-actions .back-btn{background:linear-gradient(135deg,var(--secondary),var(--primary));color:var(--white);border:none;}
+
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;}
+  .tag.out{background:#3a1414;color:var(--danger);}
+  .tag.not{background:#123a20;color:var(--good);}
+
+  .rank{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border-radius:50%;
+    background:var(--primary);color:var(--white);
+    font-size:10px;font-weight:700;margin-right:6px;
+  }
+  .name-cell{font-weight:600;color:var(--ink);}
+
+  footer{
+    text-align:center;
+    margin-top:26px;
+    color:#7d90b0;
+    font-size:11px;
+    letter-spacing:1px;
+    font-family:'Space Mono',monospace;
+  }
+  /* ---------- Live scoring ---------- */
+  .live-banner{
+    background:linear-gradient(135deg,var(--primary),#5a0000);
+    color:var(--white);
+    border-radius:16px;
+    padding:20px 22px;
+    margin-bottom:16px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,0.5);
+  }
+  .live-banner .lv-team{
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    opacity:0.8;
+    font-weight: bold;
+  }
+  .live-banner .lv-score{
+    font-family:'Teko',sans-serif;
+    font-weight:700;
+    font-size:48px;
+    line-height:1.05;
+    margin-top:2px;
+  }
+  .live-banner .lv-score small{font-size:20px;font-weight:500;opacity:0.85;}
+  .live-banner .lv-meta{font-size:13px;opacity:0.85;margin-top:4px;}
+  .live-banner .lv-target{
+    margin-top:10px;
+    display:inline-block;
+    background:rgba(255,255,255,0.15);
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+  }
+
+  .live-mini-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .mini-card{
+    flex:1;min-width:180px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    box-shadow:0 10px 24px -18px rgba(0,0,0,0.4);
+  }
+  .mini-card .mc-label{
+    font-family:'Space Mono',monospace;
+    font-size:9.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--blue-primary);
+    margin-bottom:6px;
+  }
+  .mini-card .mc-line{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:14px;color:var(--ink);padding:3px 0;
+  }
+  .mini-card .mc-line strong{color:var(--ink);}
+  .mini-card .mc-line.on-strike strong::after{content:" *";color:var(--secondary);}
+
+  .over-strip-wrap{margin-bottom:14px;}
+  .over-strip-label{
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  .over-strip{display:flex;gap:6px;flex-wrap:wrap;}
+  .ball-chip{
+    min-width:32px;height:32px;padding:0 6px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:12.5px;
+    background:var(--blue-pale);color:var(--ink);
+    font-family:'Space Mono',monospace;
+  }
+  .ball-chip.b-dot{background:var(--ice);color:var(--ink-soft);}
+  .ball-chip.b-four{background:#123a20;color:var(--good);}
+  .ball-chip.b-six{background:#3a2c0a;color:#e8b93f;}
+  .ball-chip.b-wicket{background:#3a1414;color:var(--danger);}
+  .ball-chip.b-extra{background:var(--border);color:var(--ink-soft);}
+
+  .overs-history{
+    font-size:12px;color:var(--ink-soft);
+    margin-top:6px;
+    line-height:1.7;
+  }
+  .overs-history .oh-row{font-family:'Space Mono',monospace;}
+  .overs-history .oh-row b{color:var(--ink);}
+
+  .score-btn-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-top:6px;
+  }
+  .score-btn{
+    padding:16px 6px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    font-family:'Teko',sans-serif;
+    font-size:22px;
+    font-weight:700;
+    cursor:pointer;
+    background:var(--ice);
+    color:var(--ink);
+  }
+  .score-btn:hover{filter:brightness(1.15);}
+  .score-btn.run-4{background:var(--good);color:var(--white);border-color:var(--good);}
+  .score-btn.run-6{background:var(--gold);color:var(--white);border-color:var(--gold);}
+  .score-btn.wicket-btn{background:var(--danger);color:var(--white);border-color:var(--danger);}
+  .score-btn.extra-btn{background:var(--border);color:var(--ink-soft);font-size:16px;}
+
+  .live-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  .live-actions button{
+    flex:1;
+    min-width:120px;
+    padding:10px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:var(--card);
+    color:var(--ink-soft);
+    font-family:'Teko',sans-serif;
+    font-size:16px;
+    letter-spacing:0.5px;
+    font-weight:600;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .live-actions button:hover{border-color:var(--danger);color:var(--danger);}
+
+  .inline-picker{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:18px 20px;
+    box-shadow:0 10px 30px -20px rgba(0,0,0,0.45);
+  }
+  .inline-picker h3{margin-top:0;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="app-header">
+    <div class="brand">🏏 DYNAMIC CC<span>One Team. One Dream. One Victory.🔥🏏</span></div>
+    <nav class="app-nav">
+      <button class="nav-btn active" id="navMatches">🔥🏏 Matches</button>
+      <button class="nav-btn" id="navLive">🔴 Live Score</button>
+    </nav>
+  </header>
+
+  <!-- ============ MATCH LIST ============ -->
+  <main class="view active" id="viewMatches">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+      <h2 style="margin:0;">Every Match, Every Memory! ❤️</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="nav-btn" id="exportAllBtn">⬇ Export All</button>
+        <button type="button" class="nav-btn" id="importBtn">⬆ Import</button>
+        <input type="file" id="importFileInput" style="display:none;">
+        <button type="button" class="nav-btn" id="openStatsBtn">Veerargalin Saadhanai💯</button>
+      </div>
+    </div>
+    <div class="empty-state" id="matchListEmpty">No matches recorded yet — tap "Live Score" to start your first scorecard.</div>
+    <div class="match-list" id="matchList"></div>
+  </main>
+
+  <!-- ============ NEW / EDIT MATCH ============ -->
+  <main class="view" id="viewNewMatch">
+    <h2 id="formTitle">Edit Match</h2>
+    <div class="empty-state" id="importReviewHint" style="display:none;text-align:left;font-style:normal;margin-bottom:16px;">
+      📥 This match came from an imported file. Please check the <strong>Date</strong> and <strong>Opponent team</strong> below, and fix any Dynamic CC player marked <strong>⚠</strong> by picking their correct name from the dropdown. Nothing is saved until you tap "Save &amp; View Scorecard".
+    </div>
+    <form id="matchForm">
+
+      <div class="card">
+        <div class="meta-grid">
+          <div class="field"><label for="mDate">Date</label><input type="date" id="mDate" required></div>
+          <div class="field"><label for="mOpponent">Opponent team</label><input type="text" id="mOpponent" required placeholder="e.g. Titans CC"></div>
+          <div class="field"><label for="mVenue">Venue (optional)</label><input type="text" id="mVenue" placeholder="e.g. Town Ground"></div>
+        </div>
+      </div>
+
+      <div class="card innings-block">
+        <h3>🏏 Dynamic CC Batting</h3>
+        <table class="entry-table">
+          <thead><tr><th>Player</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>Status</th><th>How out</th><th></th></tr></thead>
+          <tbody id="ourBatBody"></tbody>
+        </table>
+        <button type="button" class="add-row-btn" id="addOurBat">+ Add batsman</button>
+        <div class="extras-row">
+          <div class="field"><label>Extras</label><input type="number" id="ourExtras" min="0" value="0"></div>
+          <div class="field"><label>Overs faced</label><input type="number" id="ourOvers" min="0" step="0.1" placeholder="e.g. 20"></div>
+        </div>
+      </div>
+
+      <div class="card innings-block">
+        <h3>🎯 Opponent Bowling</h3>
+        <table class="entry-table">
+          <thead><tr><th>Bowler</th><th>Overs</th><th>Runs</th><th>Wickets</th><th></th></tr></thead>
+          <tbody id="oppBowlBody"></tbody>
+        </table>
+        <button type="button" class="add-row-btn" id="addOppBowl">+ Add bowler</button>
+      </div>
+
+      <div class="card innings-block">
+        <h3>🏏 Opponent Batting</h3>
+        <table class="entry-table">
+          <thead><tr><th>Player</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>Status</th><th>How out</th><th></th></tr></thead>
+          <tbody id="oppBatBody"></tbody>
+        </table>
+        <button type="button" class="add-row-btn" id="addOppBat">+ Add batsman</button>
+        <div class="extras-row">
+          <div class="field"><label>Extras</label><input type="number" id="oppExtras" min="0" value="0"></div>
+          <div class="field"><label>Overs faced</label><input type="number" id="oppOvers" min="0" step="0.1" placeholder="e.g. 20"></div>
+        </div>
+      </div>
+
+      <div class="card innings-block">
+        <h3>🎯 Dynamic CC Bowling</h3>
+        <table class="entry-table">
+          <thead><tr><th>Player</th><th>Overs</th><th>Maidens</th><th>Runs</th><th>Wickets</th><th></th></tr></thead>
+          <tbody id="ourBowlBody"></tbody>
+        </table>
+        <button type="button" class="add-row-btn" id="addOurBowl">+ Add bowler</button>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="mResult">Result summary</label>
+          <input type="text" id="mResult" placeholder="e.g. Dynamic CC won by 24 runs">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="cancelMatchBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save &amp; View Scorecard</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <!-- ============ SCORECARD VIEW ============ -->
+  <main class="view" id="viewScorecard"></main>
+
+  <!-- ============ PLAYER STATS ============ -->
+  <main class="view" id="viewStats">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+      <h2 style="margin:0;">🏆 Player Performance</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="nav-btn" id="statsBackBtn">⬅ Matches</button>
+        <button type="button" class="nav-btn" id="openTrackerBtn">Stats poi solladhu!⚡</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Batting</h3>
+      <table class="stats-table">
+        <thead>
+          <tr><th>#</th><th>Player</th><th>Inns</th><th>Runs</th><th>Balls</th><th>Avg</th><th>SR</th><th>Best</th><th>50s</th><th>NO</th></tr>
+        </thead>
+        <tbody id="statsBatBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Bowling</h3>
+      <table class="stats-table">
+        <thead>
+          <tr><th>#</th><th>Player</th><th>Inns</th><th>Overs</th><th>Runs</th><th>Wickets</th><th>Econ</th><th>Best</th></tr>
+        </thead>
+        <tbody id="statsBowlBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ============ INDIVIDUAL TRACKER ============ -->
+  <main class="view" id="viewTracker">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+      <h2 style="margin:0;">👑 Stars-oda Stats</h2>
+      <button type="button" class="nav-btn" id="trackerBackBtn">⬅ Player Stats</button>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label for="trackerPlayerSelect">Select player</label>
+        <select id="trackerPlayerSelect"></select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🏏 Batting &middot; Match by Match</h3>
+      <div class="totals-line" id="trackerBatSummary"></div>
+      <table class="view-table">
+        <thead><tr><th>Date</th><th>Vs</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th><th>Status</th></tr></thead>
+        <tbody id="trackerBatBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Bowling &middot; Match by Match</h3>
+      <div class="totals-line" id="trackerBowlSummary"></div>
+      <table class="view-table">
+        <thead><tr><th>Date</th><th>Vs</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+        <tbody id="trackerBowlBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ============ LIVE SCORING ============ -->
+
+  <main class="view" id="viewLive">
+
+    <div id="liveSetupStage">
+      <h2>Aattam Aarambam🔥</h2>
+      <div class="card">
+        <div class="meta-grid">
+          <div class="field"><label for="lvDate">Date</label><input type="date" id="lvDate"></div>
+          <div class="field"><label for="lvOpponent">Opponent team</label><input type="text" id="lvOpponent" placeholder="e.g. Titans CC"></div>
+          <div class="field"><label for="lvVenue">Venue (optional)</label><input type="text" id="lvVenue" placeholder="e.g. Town Ground"></div>
+        </div>
+        <div class="meta-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="field"><label for="lvOvers">Overs per innings</label><input type="number" id="lvOvers" value="15" min="1"></div>
+          <div class="field"><label for="lvBatFirst">Who bats first?</label>
+            <select id="lvBatFirst">
+              <option value="our">Dynamic CC</option>
+              <option value="opp">Opponent</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="lvOpponentPlayers">Opponent squad (one player per line)</label>
+          <textarea id="lvOpponentPlayers" placeholder="e.g.&#10;Rohit&#10;Virat&#10;Bumrah&#10;..."></textarea>
+          <div class="hint">Enter their playing XI here once — during scoring you'll pick these names from a dropdown instead of typing them every ball.</div>
+        </div>
+        <button type="button" class="btn-primary" id="lvStartMatchBtn">Start Match</button>
+      </div>
+    </div>
+
+    <div id="liveInningsSetupStage" style="display:none;">
+      <h2 id="lvInningsSetupTitle">Innings Setup</h2>
+      <div class="card">
+        <div id="lvStrikerField"></div>
+        <div id="lvNonStrikerField"></div>
+        <div id="lvBowlerField"></div>
+        <button type="button" class="btn-primary" id="lvStartInningsBtn">Start Innings</button>
+      </div>
+    </div>
+
+    <div id="liveScoringStage" style="display:none;"></div>
+
+  </main>
+
+  <footer>Every over matters 🎯 Every wicket changes the game ⚡ Every bowler is a match winner!🏆❤️</footer>
+</div>
+
+<script>
+const PLAYERS = ["Karthi","Dharineesh","Yogesh","Sunil","Ranjith","Echu","Logesh","Sakthi","Santhosh","Deepan","Sathiya","sibi","Guru","Guest 1","Guest 2","Guest 3","Guest 4","Guest 5"];
+const STORE_KEY = "dcc-matches";
+const LIVE_STORE_KEY = "dcc-live-match";
+
+const $ = (id) => document.getElementById(id);
+let matches = [];
+let editingMatchId = null;
+let viewingMatchId = null;
+
+/* ---------- storage ---------- */
+function loadMatches(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    matches = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    matches = [];
+  }
+}
+function saveMatches(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(matches));
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+/* ---------- export / import ----------
+   localStorage lives only on the device/browser that recorded the match, so
+   sharing a scorecard to another phone needs an explicit file hand-off:
+   Export writes matches to a downloadable .json file (share it via WhatsApp,
+   etc.), and Import reads such a file back in on the receiving phone. */
+function downloadJSON(data, filename){
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* Import no longer trusts the file to already match this app's exact shape
+   (a file forwarded through WhatsApp/renamed/edited by hand may have
+   slightly different field names, a missing id, or extra junk). Instead we
+   pull out whatever match-shaped objects we can find, normalize each one to
+   safe defaults, and queue them for the person to review and fix by hand —
+   date, opponent, and any player name that doesn't match this team's roster
+   — in the ordinary Edit Match form before anything is saved. */
+let importQueue = [];       // draft matches waiting to be reviewed, one at a time
+let importReviewActive = false;
+
+function normalizeImportedMatch(raw){
+  raw = raw && typeof raw === "object" ? raw : {};
+  const str = (v)=> typeof v === "string" ? v : (v==null ? "" : String(v));
+  const arr = (v)=> Array.isArray(v) ? v : [];
+  return {
+    date: str(raw.date),
+    opponent: str(raw.opponent),
+    venue: str(raw.venue),
+    result: str(raw.result),
+    ourExtras: raw.ourExtras || 0,
+    ourOvers: raw.ourOvers || "",
+    oppExtras: raw.oppExtras || 0,
+    oppOvers: raw.oppOvers || "",
+    ourBatting: arr(raw.ourBatting),
+    oppBatting: arr(raw.oppBatting),
+    oppBowling: arr(raw.oppBowling),
+    ourBowling: arr(raw.ourBowling),
+    ourFallOfWickets: arr(raw.ourFallOfWickets),
+    oppFallOfWickets: arr(raw.oppFallOfWickets)
+  };
+}
+
+/* Pulls out the next queued draft and opens it in the normal match form for
+   review — never writes to `matches` directly, so nothing is overwritten
+   until the person hits Save themselves. */
+function startImportReview(){
+  if(importQueue.length === 0){
+    importReviewActive = false;
+    return;
+  }
+  const draft = importQueue.shift();
+  importReviewActive = true;
+  loadMatchIntoForm(draft);
+  editingMatchId = null; // Save will always create a fresh match, never silently overwrite one
+  const remaining = importQueue.length;
+  $("formTitle").textContent = remaining>0
+    ? `Review Imported Match (${remaining} more after this)`
+    : "Review Imported Match";
+  $("importReviewHint").style.display = "";
+  switchView("new");
+}
+
+function initExportImport(){
+  $("exportAllBtn").addEventListener("click", ()=>{
+    if(matches.length === 0){
+      alert("No matches to export yet.");
+      return;
+    }
+    downloadJSON({type:"dcc-matches-export", exportedAt:new Date().toISOString(), matches}, `dynamic-cc-matches-${new Date().toISOString().slice(0,10)}.json`);
+  });
+
+  $("importBtn").addEventListener("click", ()=> $("importFileInput").click());
+
+  $("importFileInput").addEventListener("change", (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      let data;
+      try{
+        data = JSON.parse(reader.result);
+      }catch(err){
+        alert("Couldn't read that file — it doesn't look like valid JSON.");
+        $("importFileInput").value = "";
+        return;
+      }
+
+      let rawList = [];
+      if(Array.isArray(data)) rawList = data;
+      else if(data && Array.isArray(data.matches)) rawList = data.matches;
+      else if(data && typeof data === "object") rawList = [data];
+
+      if(rawList.length === 0){
+        alert("That file doesn't contain any match data to import.");
+        $("importFileInput").value = "";
+        return;
+      }
+
+      importQueue = rawList.map(normalizeImportedMatch);
+      $("importFileInput").value = "";
+      startImportReview();
+    };
+    reader.readAsText(file);
+  });
+}
+
+/* ---------- live match persistence ----------
+   Saves the whole in-progress live match (both innings, current batsmen/
+   bowlers, overs so far, pending picker state, etc.) to localStorage so an
+   accidental page refresh (or closing/reopening the tab) does not wipe out
+   scoring progress. Called after every action that changes `live`. */
+function saveLiveState(){
+  try{
+    if(live){
+      localStorage.setItem(LIVE_STORE_KEY, JSON.stringify(live));
+    }else{
+      localStorage.removeItem(LIVE_STORE_KEY);
+    }
+  }catch(e){
+    /* storage full/unavailable — scoring still works in-memory for this session */
+  }
+}
+function loadLiveState(){
+  try{
+    const raw = localStorage.getItem(LIVE_STORE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){
+    return null;
+  }
+}
+
+/* ---------- helpers ---------- */
+function fmt(n, d=1){ return Number.isFinite(n) ? n.toFixed(d) : "0.0"; }
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str == null ? "" : String(str);
+  return div.innerHTML;
+}
+function playerOptions(selected){
+  return PLAYERS.map(p => `<option value="${p}" ${p===selected?"selected":""}>${p}</option>`).join("");
+}
+
+/* ---------- navigation ---------- */
+function switchView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if(name==="matches"){ $("viewMatches").classList.add("active"); $("navMatches").classList.add("active"); renderMatchList(); }
+  if(name==="new"){ $("viewNewMatch").classList.add("active"); }
+  if(name==="scorecard"){ $("viewScorecard").classList.add("active"); }
+  if(name==="stats"){ $("viewStats").classList.add("active"); renderStats(); }
+  if(name==="tracker"){ $("viewTracker").classList.add("active"); renderTracker(); }
+  if(name==="live"){ $("viewLive").classList.add("active"); $("navLive").classList.add("active"); }
+}
+$("navMatches").addEventListener("click", ()=> switchView("matches"));
+$("openStatsBtn").addEventListener("click", ()=> switchView("stats"));
+$("statsBackBtn").addEventListener("click", ()=> switchView("matches"));
+$("openTrackerBtn").addEventListener("click", ()=> switchView("tracker"));
+$("trackerBackBtn").addEventListener("click", ()=> switchView("stats"));
+$("navLive").addEventListener("click", ()=>{ restoreLiveView(); switchView("live"); });
+$("cancelMatchBtn").addEventListener("click", ()=>{
+  if(importReviewActive && importQueue.length > 0){
+    const drop = confirm(`${importQueue.length} more imported match(es) are still waiting to be reviewed. Cancel now and discard them?`);
+    if(!drop) return;
+    importQueue = [];
+  }
+  importReviewActive = false;
+  resetForm();
+  switchView("matches");
+});
+
+/* Restore whatever stage a live match was on, instead of wiping it every time
+   the Live Score tab is revisited. Only starts a fresh setup form if there is
+   no match currently in progress. */
+function restoreLiveView(){
+  if(!live){
+    resetLiveSetup();
+    return;
+  }
+  const inn = currentInnings();
+  if(inn && inn.strikerName){
+    $("liveSetupStage").style.display = "none";
+    $("liveInningsSetupStage").style.display = "none";
+    $("liveScoringStage").style.display = "";
+    renderLiveScoring();
+  }else if(inn){
+    $("liveSetupStage").style.display = "none";
+    $("liveScoringStage").style.display = "none";
+    showInningsSetup(live.inningsIndex);
+  }else{
+    resetLiveSetup();
+  }
+}
+
+/* ---------- row builders (entry form) ---------- */
+function addOurBatRow(prefill){
+  const tr = document.createElement("tr");
+  const nameNotInRoster = prefill && prefill.player && !PLAYERS.includes(prefill.player);
+  const mismatchOption = nameNotInRoster ? `<option value="${escapeHtml(prefill.player)}" selected>⚠ ${escapeHtml(prefill.player)} — pick correct player</option>` : "";
+  tr.innerHTML = `
+    <td><select class="rp-player">${mismatchOption}${playerOptions(prefill && prefill.player)}</select></td>
+    <td><input type="number" class="rp-runs" min="0" value="${prefill?prefill.runs:0}"></td>
+    <td><input type="number" class="rp-balls" min="0" value="${prefill?prefill.balls:0}"></td>
+    <td><input type="number" class="rp-fours" min="0" value="${prefill?prefill.fours:0}"></td>
+    <td><input type="number" class="rp-sixes" min="0" value="${prefill?prefill.sixes:0}"></td>
+    <td><select class="rp-status"><option value="out" ${prefill&&prefill.out?"selected":""}>OUT</option><option value="notout" ${prefill&&!prefill.out?"selected":""}>NOT OUT</option></select></td>
+    <td><input type="text" class="rp-howout" placeholder="e.g. bowled" value="${prefill&&prefill.howOut?escapeHtml(prefill.howOut):""}"></td>
+    <td><button type="button" class="remove-row-btn">✕</button></td>
+  `;
+  tr.querySelector(".remove-row-btn").addEventListener("click", ()=> tr.remove());
+  $("ourBatBody").appendChild(tr);
+}
+
+function addOppBatRow(prefill){
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" class="rp-name" placeholder="Player name" value="${prefill?escapeHtml(prefill.player):""}"></td>
+    <td><input type="number" class="rp-runs" min="0" value="${prefill?prefill.runs:0}"></td>
+    <td><input type="number" class="rp-balls" min="0" value="${prefill?prefill.balls:0}"></td>
+    <td><input type="number" class="rp-fours" min="0" value="${prefill?prefill.fours:0}"></td>
+    <td><input type="number" class="rp-sixes" min="0" value="${prefill?prefill.sixes:0}"></td>
+    <td><select class="rp-status"><option value="out" ${prefill&&prefill.out?"selected":""}>OUT</option><option value="notout" ${prefill&&!prefill.out?"selected":""}>NOT OUT</option></select></td>
+    <td><input type="text" class="rp-howout" placeholder="e.g. caught" value="${prefill&&prefill.howOut?escapeHtml(prefill.howOut):""}"></td>
+    <td><button type="button" class="remove-row-btn">✕</button></td>
+  `;
+  tr.querySelector(".remove-row-btn").addEventListener("click", ()=> tr.remove());
+  $("oppBatBody").appendChild(tr);
+}
+
+function addOppBowlRow(prefill){
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" class="rp-name" placeholder="Bowler name" value="${prefill?escapeHtml(prefill.player):""}"></td>
+    <td><input type="number" class="rp-overs" min="0" step="0.1" value="${prefill?prefill.overs:0}"></td>
+    <td><input type="number" class="rp-runs" min="0" value="${prefill?prefill.runs:0}"></td>
+    <td><input type="number" class="rp-wickets" min="0" value="${prefill?prefill.wickets:0}"></td>
+    <td><button type="button" class="remove-row-btn">✕</button></td>
+  `;
+  tr.querySelector(".remove-row-btn").addEventListener("click", ()=> tr.remove());
+  $("oppBowlBody").appendChild(tr);
+}
+
+function addOurBowlRow(prefill){
+  const tr = document.createElement("tr");
+  const nameNotInRoster = prefill && prefill.player && !PLAYERS.includes(prefill.player);
+  const mismatchOption = nameNotInRoster ? `<option value="${escapeHtml(prefill.player)}" selected>⚠ ${escapeHtml(prefill.player)} — pick correct player</option>` : "";
+  tr.innerHTML = `
+    <td><select class="rp-player">${mismatchOption}${playerOptions(prefill && prefill.player)}</select></td>
+    <td><input type="number" class="rp-overs" min="0" step="0.1" value="${prefill?prefill.overs:0}"></td>
+    <td><input type="number" class="rp-maidens" min="0" value="${prefill?prefill.maidens:0}"></td>
+    <td><input type="number" class="rp-runs" min="0" value="${prefill?prefill.runs:0}"></td>
+    <td><input type="number" class="rp-wickets" min="0" value="${prefill?prefill.wickets:0}"></td>
+    <td><button type="button" class="remove-row-btn">✕</button></td>
+  `;
+  tr.querySelector(".remove-row-btn").addEventListener("click", ()=> tr.remove());
+  $("ourBowlBody").appendChild(tr);
+}
+
+$("addOurBat").addEventListener("click", ()=> addOurBatRow());
+$("addOppBat").addEventListener("click", ()=> addOppBatRow());
+$("addOppBowl").addEventListener("click", ()=> addOppBowlRow());
+$("addOurBowl").addEventListener("click", ()=> addOurBowlRow());
+
+function resetForm(){
+  editingMatchId = null;
+  $("formTitle").textContent = "Edit Match";
+  $("importReviewHint").style.display = "none";
+  $("matchForm").reset();
+  $("ourBatBody").innerHTML = "";
+  $("oppBatBody").innerHTML = "";
+  $("oppBowlBody").innerHTML = "";
+  $("ourBowlBody").innerHTML = "";
+  addOurBatRow(); addOurBatRow();
+  addOppBatRow(); addOppBatRow();
+  addOppBowlRow();
+  addOurBowlRow();
+}
+
+function loadMatchIntoForm(match){
+  editingMatchId = match.id;
+  $("formTitle").textContent = "Edit Match";
+  $("importReviewHint").style.display = "none";
+  $("mDate").value = match.date || "";
+  $("mOpponent").value = match.opponent || "";
+  $("mVenue").value = match.venue || "";
+  $("mResult").value = match.result || "";
+  $("ourExtras").value = match.ourExtras || 0;
+  $("ourOvers").value = match.ourOvers || "";
+  $("oppExtras").value = match.oppExtras || 0;
+  $("oppOvers").value = match.oppOvers || "";
+
+  $("ourBatBody").innerHTML = "";
+  $("oppBatBody").innerHTML = "";
+  $("oppBowlBody").innerHTML = "";
+  $("ourBowlBody").innerHTML = "";
+
+  (match.ourBatting || []).forEach(r => addOurBatRow(r));
+  (match.oppBatting || []).forEach(r => addOppBatRow(r));
+  (match.oppBowling || []).forEach(r => addOppBowlRow(r));
+  (match.ourBowling || []).forEach(r => addOurBowlRow(r));
+
+  if((match.ourBatting||[]).length===0) { addOurBatRow(); addOurBatRow(); }
+  if((match.oppBatting||[]).length===0) { addOppBatRow(); addOppBatRow(); }
+  if((match.oppBowling||[]).length===0) { addOppBowlRow(); }
+  if((match.ourBowling||[]).length===0) { addOurBowlRow(); }
+}
+
+/* ---------- form submit ---------- */
+$("matchForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+
+  const ourBatting = [];
+  $("ourBatBody").querySelectorAll("tr").forEach(tr=>{
+    const player = tr.querySelector(".rp-player").value;
+    const runs = parseInt(tr.querySelector(".rp-runs").value,10) || 0;
+    const balls = parseInt(tr.querySelector(".rp-balls").value,10) || 0;
+    const fours = parseInt(tr.querySelector(".rp-fours").value,10) || 0;
+    const sixes = parseInt(tr.querySelector(".rp-sixes").value,10) || 0;
+    const out = tr.querySelector(".rp-status").value === "out";
+    const howOut = tr.querySelector(".rp-howout").value.trim();
+    ourBatting.push({player, runs, balls, fours, sixes, out, howOut});
+  });
+
+  const oppBatting = [];
+  $("oppBatBody").querySelectorAll("tr").forEach(tr=>{
+    const player = tr.querySelector(".rp-name").value.trim();
+    if(!player) return;
+    const runs = parseInt(tr.querySelector(".rp-runs").value,10) || 0;
+    const balls = parseInt(tr.querySelector(".rp-balls").value,10) || 0;
+    const fours = parseInt(tr.querySelector(".rp-fours").value,10) || 0;
+    const sixes = parseInt(tr.querySelector(".rp-sixes").value,10) || 0;
+    const out = tr.querySelector(".rp-status").value === "out";
+    const howOut = tr.querySelector(".rp-howout").value.trim();
+    oppBatting.push({player, runs, balls, fours, sixes, out, howOut});
+  });
+
+  const oppBowling = [];
+  $("oppBowlBody").querySelectorAll("tr").forEach(tr=>{
+    const player = tr.querySelector(".rp-name").value.trim();
+    if(!player) return;
+    const overs = parseFloat(tr.querySelector(".rp-overs").value) || 0;
+    const runs = parseInt(tr.querySelector(".rp-runs").value,10) || 0;
+    const wickets = parseInt(tr.querySelector(".rp-wickets").value,10) || 0;
+    oppBowling.push({player, overs, runs, wickets});
+  });
+
+  const ourBowling = [];
+  $("ourBowlBody").querySelectorAll("tr").forEach(tr=>{
+    const player = tr.querySelector(".rp-player").value;
+    const overs = parseFloat(tr.querySelector(".rp-overs").value) || 0;
+    const maidens = parseInt(tr.querySelector(".rp-maidens").value,10) || 0;
+    const runs = parseInt(tr.querySelector(".rp-runs").value,10) || 0;
+    const wickets = parseInt(tr.querySelector(".rp-wickets").value,10) || 0;
+    ourBowling.push({player, overs, maidens, runs, wickets});
+  });
+
+  const match = {
+    id: editingMatchId || Date.now(),
+    date: $("mDate").value,
+    opponent: $("mOpponent").value.trim() || "Opponent",
+    venue: $("mVenue").value.trim(),
+    result: $("mResult").value.trim(),
+    ourExtras: parseInt($("ourExtras").value,10) || 0,
+    ourOvers: $("ourOvers").value,
+    oppExtras: parseInt($("oppExtras").value,10) || 0,
+    oppOvers: $("oppOvers").value,
+    ourBatting, oppBatting, oppBowling, ourBowling
+  };
+
+  if(editingMatchId !== null){
+    const idx = matches.findIndex(m => m.id === editingMatchId);
+    if(idx !== -1) matches[idx] = match; else matches.push(match);
+  }else{
+    matches.push(match);
+  }
+  saveMatches();
+  viewingMatchId = match.id;
+
+  if(importReviewActive && importQueue.length > 0){
+    startImportReview();
+    return;
+  }
+  importReviewActive = false;
+  renderScorecard(match.id);
+  switchView("scorecard");
+});
+
+/* ---------- match list ---------- */
+function renderMatchList(){
+  const listEl = $("matchList");
+  const emptyEl = $("matchListEmpty");
+  listEl.innerHTML = "";
+  if(matches.length === 0){
+    emptyEl.style.display = "block";
+    return;
+  }
+  emptyEl.style.display = "none";
+  const sorted = [...matches].sort((a,b)=> (b.date||"").localeCompare(a.date||"") || b.id - a.id);
+  sorted.forEach(m=>{
+    const ourRuns = (m.ourBatting||[]).reduce((s,r)=>s+r.runs,0) + (m.ourExtras||0);
+    const oppRuns = (m.oppBatting||[]).reduce((s,r)=>s+r.runs,0) + (m.oppExtras||0);
+    const card = document.createElement("div");
+    card.className = "match-card";
+    card.innerHTML = `
+      <div class="mc-left">
+        <div class="mc-date">${m.date ? escapeHtml(m.date) : "No date"}</div>
+        <div class="mc-title">Dynamic CC vs ${escapeHtml(m.opponent)}</div>
+        <div class="mc-venue">${m.venue ? escapeHtml(m.venue) : ""} &nbsp; ${ourRuns}/${(m.ourBatting||[]).filter(r=>r.out).length} &mdash; ${oppRuns}/${(m.oppBatting||[]).filter(r=>r.out).length}</div>
+      </div>
+      <div class="mc-result">${m.result ? escapeHtml(m.result) : "Result not set"}</div>
+    `;
+    card.addEventListener("click", ()=>{
+      viewingMatchId = m.id;
+      renderScorecard(m.id);
+      switchView("scorecard");
+    });
+    listEl.appendChild(card);
+  });
+}
+
+/* ---------- scorecard view ---------- */
+function renderScorecard(id){
+  const m = matches.find(x=>x.id===id);
+  const container = $("viewScorecard");
+  if(!m){ container.innerHTML = "<p>Match not found.</p>"; return; }
+
+  const ourTotalRuns = (m.ourBatting||[]).reduce((s,r)=>s+r.runs,0) + (m.ourExtras||0);
+  const ourWkts = (m.ourBatting||[]).filter(r=>r.out).length;
+  const oppTotalRuns = (m.oppBatting||[]).reduce((s,r)=>s+r.runs,0) + (m.oppExtras||0);
+  const oppWkts = (m.oppBatting||[]).filter(r=>r.out).length;
+
+  function battingRows(list){
+    if(!list || list.length===0) return `<tr><td colspan="6" style="text-align:center;color:var(--ink-soft);font-style:italic;">No batting recorded</td></tr>`;
+    return list.map(r=>{
+      const sr = r.balls>0 ? (r.runs/r.balls*100) : 0;
+      return `<tr>
+        <td class="name-cell">${escapeHtml(r.player)}${r.howOut?` <span style="color:var(--ink-soft);font-weight:400;">(${escapeHtml(r.howOut)})</span>`:""}</td>
+        <td><strong>${r.runs}</strong></td>
+        <td>${r.balls}</td>
+        <td>${r.fours||0}</td>
+        <td>${r.sixes||0}</td>
+        <td>${fmt(sr)}</td>
+        <td><span class="tag ${r.out?"out":"not"}">${r.out?"OUT":"NOT OUT"}</span></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function bowlingRows(list){
+    if(!list || list.length===0) return `<tr><td colspan="5" style="text-align:center;color:var(--ink-soft);font-style:italic;">No bowling recorded</td></tr>`;
+    return list.map(r=>{
+      const econ = r.overs>0 ? (r.runs/r.overs) : 0;
+      return `<tr>
+        <td class="name-cell">${escapeHtml(r.player)}</td>
+        <td>${fmt(r.overs,1)}</td>
+        <td>${r.maidens!==undefined?r.maidens:"-"}</td>
+        <td>${r.runs}</td>
+        <td><strong>${r.wickets}</strong></td>
+        <td>${fmt(econ)}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  container.innerHTML = `
+    <div class="sc-banner">
+      <div class="sc-date">${m.date ? escapeHtml(m.date) : ""}</div>
+      <div class="sc-title">Dynamic CC vs ${escapeHtml(m.opponent)}</div>
+      ${m.venue ? `<div class="sc-venue">📍 ${escapeHtml(m.venue)}</div>` : ""}
+      ${m.result ? `<div class="sc-result">🏆 ${escapeHtml(m.result)}</div>` : ""}
+    </div>
+
+    <div class="card">
+      <h3>🏏 Dynamic CC Batting</h3>
+      <div class="totals-line">Total: <span>${ourTotalRuns}/${ourWkts}</span> ${m.ourOvers?`(${m.ourOvers} ov)`:""} ${m.ourExtras?`&middot; extras ${m.ourExtras}`:""}</div>
+      <table class="view-table">
+        <thead><tr><th>Batsman</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th><th>Status</th></tr></thead>
+        <tbody>${battingRows(m.ourBatting)}</tbody>
+      </table>
+      ${fallOfWicketsHtml(m.ourFallOfWickets)}
+    </div>
+
+    <div class="card">
+      <h3>🎯 ${escapeHtml(m.opponent)} Bowling</h3>
+      <table class="view-table">
+        <thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+        <tbody>${bowlingRows((m.oppBowling||[]).map(r=>({...r, maidens:undefined})))}</tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>🏏 ${escapeHtml(m.opponent)} Batting</h3>
+      <div class="totals-line">Total: <span>${oppTotalRuns}/${oppWkts}</span> ${m.oppOvers?`(${m.oppOvers} ov)`:""} ${m.oppExtras?`&middot; extras ${m.oppExtras}`:""}</div>
+      <table class="view-table">
+        <thead><tr><th>Batsman</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th><th>Status</th></tr></thead>
+        <tbody>${battingRows(m.oppBatting)}</tbody>
+      </table>
+      ${fallOfWicketsHtml(m.oppFallOfWickets)}
+    </div>
+
+    <div class="card">
+      <h3>🎯 Dynamic CC Bowling</h3>
+      <table class="view-table">
+        <thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+        <tbody>${bowlingRows(m.ourBowling)}</tbody>
+      </table>
+    </div>
+
+    <div class="sc-actions">
+      <button type="button" class="back-btn" id="scBackBtn">⬅ All Matches</button>
+      <button type="button" class="edit-btn" id="scShareBtn">📤 Share Match</button>
+      <button type="button" class="edit-btn" id="scEditBtn">✎ Edit Match</button>
+      <button type="button" class="delete-btn" id="scDeleteBtn">✕ Delete Match</button>
+    </div>
+  `;
+
+  $("scBackBtn").addEventListener("click", ()=> switchView("matches"));
+  $("scShareBtn").addEventListener("click", ()=>{
+    const safeOpp = (m.opponent||"opponent").replace(/[^a-z0-9]+/gi,"-");
+    downloadJSON(m, `dcc-vs-${safeOpp}-${m.date||"match"}.json`);
+  });
+  $("scEditBtn").addEventListener("click", ()=>{
+    loadMatchIntoForm(m);
+    switchView("new");
+  });
+  $("scDeleteBtn").addEventListener("click", ()=>{
+    if(confirm("Delete this match scorecard? This cannot be undone.")){
+      matches = matches.filter(x=>x.id!==m.id);
+      saveMatches();
+      switchView("matches");
+    }
+  });
+}
+
+/* ---------- player stats ---------- */
+function renderStats(){
+  const batRows = PLAYERS.map(name=>{
+    let inns=0, runs=0, balls=0, high=0, dismissals=0, fifties=0;
+    matches.forEach(m=>{
+      (m.ourBatting||[]).forEach(r=>{
+        if(r.player === name){
+          inns++;
+          runs += r.runs;
+          balls += r.balls;
+          if(r.runs > high) high = r.runs;
+          if(r.out) dismissals++;
+          if(r.runs >= 50) fifties++;
+        }
+      });
+    });
+    const notOuts = inns - dismissals;
+    const avg = dismissals>0 ? (runs/dismissals) : (inns>0?runs:0);
+    const sr = balls>0 ? (runs/balls*100) : 0;
+    return {name, inns, runs, balls, high, avg, sr, fifties, notOuts};
+  }).filter(r=>r.inns>0).sort((a,b)=> b.runs - a.runs);
+
+  const bowlRows = PLAYERS.map(name=>{
+    let inns=0, overs=0, runs=0, wickets=0;
+    let bestW=-1, bestR=0;
+    matches.forEach(m=>{
+      (m.ourBowling||[]).forEach(r=>{
+        if(r.player === name){
+          inns++;
+          overs += r.overs;
+          runs += r.runs;
+          wickets += r.wickets;
+          if(r.wickets > bestW || (r.wickets===bestW && r.runs < bestR)){
+            bestW = r.wickets; bestR = r.runs;
+          }
+        }
+      });
+    });
+    const econ = overs>0 ? (runs/overs) : 0;
+    const best = inns>0 ? `${bestW}/${bestR}` : "-";
+    return {name, inns, overs, runs, wickets, econ, best};
+  }).filter(r=>r.inns>0).sort((a,b)=> b.wickets - a.wickets);
+
+  const batBody = $("statsBatBody");
+  batBody.innerHTML = batRows.length ? batRows.map((r,i)=>`
+    <tr>
+      <td><span class="rank">${i+1}</span></td>
+      <td class="name-cell">${escapeHtml(r.name)}</td>
+      <td>${r.inns}</td>
+      <td>${r.runs}</td>
+      <td>${r.balls}</td>
+      <td>${fmt(r.avg)}</td>
+      <td>${fmt(r.sr)}</td>
+      <td>${r.high}</td>
+      <td>${r.fifties}</td>
+      <td>${r.notOuts}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="10" style="text-align:center;color:var(--ink-soft);font-style:italic;">No batting data yet</td></tr>`;
+
+  const bowlBody = $("statsBowlBody");
+  bowlBody.innerHTML = bowlRows.length ? bowlRows.map((r,i)=>`
+    <tr>
+      <td><span class="rank">${i+1}</span></td>
+      <td class="name-cell">${escapeHtml(r.name)}</td>
+      <td>${r.inns}</td>
+      <td>${fmt(r.overs,1)}</td>
+      <td>${r.runs}</td>
+      <td>${r.wickets}</td>
+      <td>${fmt(r.econ)}</td>
+      <td>${r.best}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--ink-soft);font-style:italic;">No bowling data yet</td></tr>`;
+}
+
+/* ---------- individual player tracker (match-by-match, from saved matches incl. live-scored) ---------- */
+let trackerInitialized = false;
+
+function initTrackerSelect(){
+  const sel = $("trackerPlayerSelect");
+  if(trackerInitialized) return;
+  sel.innerHTML = PLAYERS.map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+  sel.addEventListener("change", ()=> renderTrackerTables(sel.value));
+  trackerInitialized = true;
+}
+
+function renderTracker(){
+  initTrackerSelect();
+  const sel = $("trackerPlayerSelect");
+  if(!sel.value && PLAYERS.length) sel.value = PLAYERS[0];
+  renderTrackerTables(sel.value);
+}
+
+function renderTrackerTables(name){
+  if(!name) return;
+  const sorted = [...matches].sort((a,b)=> (b.date||"").localeCompare(a.date||"") || b.id - a.id);
+
+  /* ---- batting log ---- */
+  const batRows = [];
+  sorted.forEach(m=>{
+    (m.ourBatting||[]).forEach(r=>{
+      if(r.player === name) batRows.push({match:m, r});
+    });
+  });
+
+  const batBody = $("trackerBatBody");
+  batBody.innerHTML = batRows.length ? batRows.map(({match,r})=>{
+    const sr = r.balls>0 ? (r.runs/r.balls*100) : 0;
+    return `<tr>
+      <td>${match.date ? escapeHtml(match.date) : "-"}</td>
+      <td class="name-cell">${escapeHtml(match.opponent||"Opponent")}</td>
+      <td><strong>${r.runs}</strong></td>
+      <td>${r.balls}</td>
+      <td>${r.fours||0}</td>
+      <td>${r.sixes||0}</td>
+      <td>${fmt(sr)}</td>
+      <td><span class="tag ${r.out?"out":"not"}">${r.out?"OUT":"NOT OUT"}</span></td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--ink-soft);font-style:italic;">No batting record for ${escapeHtml(name)} yet</td></tr>`;
+
+  const batInns = batRows.length;
+  const batRuns = batRows.reduce((s,{r})=>s+r.runs,0);
+  const batBalls = batRows.reduce((s,{r})=>s+r.balls,0);
+  const batOuts = batRows.filter(({r})=>r.out).length;
+  const batAvg = batOuts>0 ? (batRuns/batOuts) : batRuns;
+  const batSR = batBalls>0 ? (batRuns/batBalls*100) : 0;
+  const batHigh = batRows.reduce((m,{r})=> Math.max(m,r.runs), 0);
+  $("trackerBatSummary").innerHTML = batInns
+    ? `${batInns} innings <span>&middot; ${batRuns} runs</span> &middot; Avg ${fmt(batAvg)} &middot; SR ${fmt(batSR)} &middot; Best ${batHigh}`
+    : "";
+
+  /* ---- bowling log ---- */
+  const bowlRows = [];
+  sorted.forEach(m=>{
+    (m.ourBowling||[]).forEach(r=>{
+      if(r.player === name) bowlRows.push({match:m, r});
+    });
+  });
+
+  const bowlBody = $("trackerBowlBody");
+  bowlBody.innerHTML = bowlRows.length ? bowlRows.map(({match,r})=>{
+    const econ = r.overs>0 ? (r.runs/r.overs) : 0;
+    return `<tr>
+      <td>${match.date ? escapeHtml(match.date) : "-"}</td>
+      <td class="name-cell">${escapeHtml(match.opponent||"Opponent")}</td>
+      <td>${fmt(r.overs,1)}</td>
+      <td>${r.runs}</td>
+      <td><strong>${r.wickets}</strong></td>
+      <td>${fmt(econ)}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--ink-soft);font-style:italic;">No bowling record for ${escapeHtml(name)} yet</td></tr>`;
+
+  const bowlInns = bowlRows.length;
+  const bowlOvers = bowlRows.reduce((s,{r})=>s+r.overs,0);
+  const bowlRuns = bowlRows.reduce((s,{r})=>s+r.runs,0);
+  const bowlWkts = bowlRows.reduce((s,{r})=>s+r.wickets,0);
+  const bowlEcon = bowlOvers>0 ? (bowlRuns/bowlOvers) : 0;
+  $("trackerBowlSummary").innerHTML = bowlInns
+    ? `${bowlInns} innings &middot; ${fmt(bowlOvers,1)} overs <span>&middot; ${bowlWkts} wickets</span> &middot; Econ ${fmt(bowlEcon)}`
+    : "";
+}
+
+/* ============ LIVE SCORING ENGINE ============ */
+let live = null; // holds the whole live match state while scoring
+
+function resetLiveSetup(){
+  live = null;
+  saveLiveState();
+  $("liveSetupStage").style.display = "";
+  $("liveInningsSetupStage").style.display = "none";
+  $("liveScoringStage").style.display = "none";
+  $("lvDate").value = "";
+  $("lvOpponent").value = "";
+  $("lvVenue").value = "";
+  $("lvOvers").value = 15;
+  $("lvBatFirst").value = "our";
+  $("lvOpponentPlayers").value = "";
+}
+
+function newInningsState(battingTeam, bowlingTeam, battingTeamName, bowlingTeamName){
+  return {
+    battingTeam, bowlingTeam, battingTeamName, bowlingTeamName,
+    batsmen: [],       // {name, runs, balls, fours, sixes, out, howOut}
+    bowlers: [],       // {name, ballsBowled, runs, wickets}
+    totalRuns: 0,
+    totalWickets: 0,
+    extras: 0,
+    legalBalls: 0,
+    oversHistory: [],  // array of arrays of ball symbols
+    currentOver: [],
+    fallOfWickets: [], // {wicketNum, batsman, howOut, score, overs} — recorded as each wicket falls
+    strikerName: null,
+    nonStrikerName: null,
+    bowlerName: null,
+    previousBowlerName: null,
+    needsNewBatsman: false,
+    needsNewBowler: false,
+    dismissedBatsmanName: null,   // name of the batsman who needs replacing — the end they
+                                   // occupy is looked up fresh (strikerName/nonStrikerName)
+                                   // whenever it's needed, since an end-of-over strike swap
+                                   // can happen between the wicket falling and the new
+                                   // batsman being picked
+    pendingExtra: null,    // 'Wd' | 'Nb' | 'By' while waiting for extra-run choice
+    pendingWicket: null,   // {stage:'type'|'runout_runs'|'runout_end'|'othertext'} while picking dismissal details
+    done: false
+  };
+}
+
+function findOrCreateBatsman(inn, name){
+  let b = inn.batsmen.find(x=>x.name===name);
+  if(!b){
+    b = {name, runs:0, balls:0, fours:0, sixes:0, out:false, howOut:""};
+    inn.batsmen.push(b);
+  }
+  return b;
+}
+function findOrCreateBowler(inn, name){
+  let b = inn.bowlers.find(x=>x.name===name);
+  if(!b){
+    b = {name, ballsBowled:0, runs:0, wickets:0};
+    inn.bowlers.push(b);
+  }
+  return b;
+}
+
+/* ---------- setup stage ---------- */
+$("lvStartMatchBtn").addEventListener("click", ()=>{
+  const oversLimit = parseInt($("lvOvers").value,10) || 15;
+  const battingFirst = $("lvBatFirst").value; // 'our' or 'opp'
+  const opponentName = $("lvOpponent").value.trim() || "Opponent";
+
+  // Parse the opponent squad textarea (one name per line, blank lines and
+  // duplicates ignored) so their names can be offered as a dropdown instead
+  // of free text throughout the innings.
+  const opponentPlayers = $("lvOpponentPlayers").value
+    .split("\n")
+    .map(s=>s.trim())
+    .filter((s,i,arr)=> s.length>0 && arr.indexOf(s)===i);
+
+  live = {
+    date: $("lvDate").value,
+    opponent: opponentName,
+    venue: $("lvVenue").value.trim(),
+    oversLimit,
+    battingFirstTeam: battingFirst,
+    opponentPlayers,
+    inningsIndex: 1,
+    innings1: null,
+    innings2: null,
+    undoStack: []
+  };
+
+  const team1Bat = battingFirst;
+  const team1Bowl = battingFirst === "our" ? "opp" : "our";
+  live.innings1 = newInningsState(
+    team1Bat, team1Bowl,
+    team1Bat==="our" ? "Dynamic CC" : opponentName,
+    team1Bowl==="our" ? "Dynamic CC" : opponentName
+  );
+
+  $("liveSetupStage").style.display = "none";
+  showInningsSetup(1);
+});
+
+/* Returns the opponent roster entered at match setup, or null if none was
+   given (so callers can fall back to a free-text input). */
+function opponentRoster(){
+  return (live && live.opponentPlayers && live.opponentPlayers.length) ? live.opponentPlayers : null;
+}
+
+function playerPickerHTML(fieldLabel, teamType, excludeNames, idSuffix){
+  if(teamType === "our"){
+    const opts = PLAYERS.filter(p=>!excludeNames.includes(p));
+    return `
+      <div class="field">
+        <label>${fieldLabel}</label>
+        <select id="lvPick_${idSuffix}">${opts.map(p=>`<option value="${p}">${p}</option>`).join("")}</select>
+      </div>`;
+  }else{
+    const roster = opponentRoster();
+    if(roster){
+      const opts = roster.filter(p=>!excludeNames.includes(p));
+      return `
+        <div class="field">
+          <label>${fieldLabel}</label>
+          <select id="lvPick_${idSuffix}">${opts.map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("")}</select>
+        </div>`;
+    }
+    return `
+      <div class="field">
+        <label>${fieldLabel}</label>
+        <input type="text" id="lvPick_${idSuffix}" placeholder="Player name">
+      </div>`;
+  }
+}
+
+/* Bowler picker: for OUR team (fixed PLAYERS roster), the dropdown lists
+   every eligible player but annotates anyone who has already bowled in this
+   innings with their overs/runs/wickets so far, so re-selecting a bowler for
+   a later over shows their figures right in the option label. For the
+   opponent team, if a squad list was entered at match setup, the same kind
+   of full-roster dropdown (with figures for anyone who's already bowled) is
+   shown. If no squad list was entered, we fall back to the previous
+   behaviour: only the already-entered names (with figures) plus an "add new
+   bowler" option that reveals a text field for someone bowling for the
+   first time. */
+function bowlerPickerHTML(fieldLabel, inn, teamType, excludeNames, idSuffix){
+  if(teamType === "our"){
+    const opts = PLAYERS.filter(p=>!excludeNames.includes(p));
+    const optionsHtml = opts.map(p=>{
+      const existingBowler = inn ? inn.bowlers.find(b=>b.name===p) : null;
+      const label = existingBowler
+        ? `${p} \u00b7 ${oversDisplay(existingBowler.ballsBowled)} ov, ${existingBowler.runs}-${existingBowler.wickets}`
+        : p;
+      return `<option value="${escapeHtml(p)}">${escapeHtml(label)}</option>`;
+    }).join("");
+    return `
+      <div class="field">
+        <label>${fieldLabel}</label>
+        <select id="lvPick_${idSuffix}">${optionsHtml}</select>
+      </div>`;
+  }
+
+  const roster = opponentRoster();
+  if(roster){
+    const opts = roster.filter(p=>!excludeNames.includes(p));
+    const optionsHtml = opts.map(p=>{
+      const existingBowler = inn ? inn.bowlers.find(b=>b.name===p) : null;
+      const label = existingBowler
+        ? `${p} \u00b7 ${oversDisplay(existingBowler.ballsBowled)} ov, ${existingBowler.runs}-${existingBowler.wickets}`
+        : p;
+      return `<option value="${escapeHtml(p)}">${escapeHtml(label)}</option>`;
+    }).join("");
+    return `
+      <div class="field">
+        <label>${fieldLabel}</label>
+        <select id="lvPick_${idSuffix}">${optionsHtml}</select>
+      </div>`;
+  }
+
+  const existing = (inn ? inn.bowlers : []).filter(b=>!excludeNames.includes(b.name));
+  if(existing.length === 0){
+    return `
+      <div class="field">
+        <label>${fieldLabel}</label>
+        <input type="text" id="lvPick_${idSuffix}" placeholder="Bowler name">
+      </div>`;
+  }
+  const optionsHtml = existing.map(b=>{
+    const overs = oversDisplay(b.ballsBowled);
+    return `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)} &middot; ${overs} ov, ${b.runs}-${b.wickets}</option>`;
+  }).join("");
+  return `
+    <div class="field">
+      <label>${fieldLabel}</label>
+      <select id="lvPick_${idSuffix}_select">
+        ${optionsHtml}
+        <option value="__new__">➕ New bowler...</option>
+      </select>
+      <input type="text" id="lvPick_${idSuffix}" placeholder="New bowler name" style="margin-top:8px;display:none;">
+    </div>`;
+}
+
+/* Wires up the select/text-input pair produced by bowlerPickerHTML so the
+   text input (read by the existing confirm handlers) always reflects the
+   chosen value, whether picked from the dropdown or typed fresh. */
+function wireBowlerPicker(idSuffix){
+  const sel = document.getElementById(`lvPick_${idSuffix}_select`);
+  if(!sel) return;
+  const txt = document.getElementById(`lvPick_${idSuffix}`);
+  const sync = ()=>{
+    if(sel.value === "__new__"){
+      txt.style.display = "";
+      txt.value = "";
+      txt.focus();
+    }else{
+      txt.style.display = "none";
+      txt.value = sel.value;
+    }
+  };
+  sel.addEventListener("change", sync);
+  sync();
+}
+
+function showInningsSetup(idx){
+  const inn = idx===1 ? live.innings1 : live.innings2;
+  saveLiveState();
+  $("liveInningsSetupStage").style.display = "";
+  $("liveScoringStage").style.display = "none";
+  $("lvInningsSetupTitle").textContent = idx===2
+    ? `Innings 2: ${inn.battingTeamName} Batting · Target ${live.innings1.totalRuns+1}`
+    : `Innings ${idx}: ${inn.battingTeamName} Batting`;
+
+  $("lvStrikerField").innerHTML = playerPickerHTML(`Striker (${inn.battingTeamName})`, inn.battingTeam, [], "striker");
+  $("lvNonStrikerField").innerHTML = playerPickerHTML(`Non-striker (${inn.battingTeamName})`, inn.battingTeam, [], "nonstriker");
+  $("lvBowlerField").innerHTML = bowlerPickerHTML(`Opening bowler (${inn.bowlingTeamName})`, inn, inn.bowlingTeam, [], "bowler");
+  wireBowlerPicker("bowler");
+}
+
+$("lvStartInningsBtn").addEventListener("click", ()=>{
+  const idx = live.inningsIndex;
+  const inn = idx===1 ? live.innings1 : live.innings2;
+
+  const striker = $("lvPick_striker").value.trim();
+  const nonStriker = $("lvPick_nonstriker").value.trim();
+  const bowler = $("lvPick_bowler").value.trim();
+
+  if(!striker || !nonStriker || !bowler || striker===nonStriker){
+    alert("Please choose two different batsmen and a bowler to start the innings.");
+    return;
+  }
+
+  findOrCreateBatsman(inn, striker);
+  findOrCreateBatsman(inn, nonStriker);
+  findOrCreateBowler(inn, bowler);
+  inn.strikerName = striker;
+  inn.nonStrikerName = nonStriker;
+  inn.bowlerName = bowler;
+
+  $("liveInningsSetupStage").style.display = "none";
+  $("liveScoringStage").style.display = "";
+  renderLiveScoring();
+});
+
+/* ---------- scoring stage ---------- */
+function currentInnings(){
+  return live.inningsIndex===1 ? live.innings1 : live.innings2;
+}
+
+function ballChipClass(sym){
+  if(sym==="W" || sym.endsWith("+W")) return "b-wicket";
+  if(sym==="4") return "b-four";
+  if(sym==="6") return "b-six";
+  if(sym.startsWith("Wd")||sym.startsWith("Nb")||sym.startsWith("B")) return "b-extra";
+  if(sym==="0") return "b-dot";
+  return "";
+}
+
+function oversDisplay(legalBalls){
+  return Math.floor(legalBalls/6) + "." + (legalBalls%6);
+}
+
+function renderLiveScoring(){
+  saveLiveState();
+  const inn = currentInnings();
+  const stage = $("liveScoringStage");
+
+  const striker = inn.batsmen.find(b=>b.name===inn.strikerName);
+  const nonStriker = inn.batsmen.find(b=>b.name===inn.nonStrikerName);
+  const bowler = inn.bowlers.find(b=>b.name===inn.bowlerName);
+
+  let targetLine = "";
+  if(live.inningsIndex===2){
+    const target = live.innings1.totalRuns + 1;
+    const needed = target - inn.totalRuns;
+    const ballsLeft = (live.oversLimit*6) - inn.legalBalls;
+    targetLine = `<div class="lv-target">Need ${Math.max(needed,0)} runs off ${Math.max(ballsLeft,0)} balls</div>`;
+  }
+
+  let html = `
+    <div class="live-banner">
+      <div class="lv-team">${escapeHtml(inn.battingTeamName)} batting &middot; Innings ${live.inningsIndex}${live.inningsIndex===2 ? ` &middot; Target ${live.innings1.totalRuns+1}` : ""}</div>
+      <div class="lv-score">${inn.totalRuns}<small>/${inn.totalWickets}</small></div>
+      <div class="lv-meta">Overs: ${oversDisplay(inn.legalBalls)} / ${live.oversLimit} &middot; Extras: ${inn.extras}</div>
+      ${targetLine}
+    </div>
+  `;
+
+  if(inn.needsNewBatsman){
+    const replacingStriker = inn.strikerName === inn.dismissedBatsmanName;
+    const replacingEnd = replacingStriker ? 'striker' : 'non-striker';
+    const remainingPartner = replacingStriker ? inn.nonStrikerName : inn.strikerName;
+    const excludeNames = inn.batsmen.filter(b=>b.out).map(b=>b.name);
+    if(remainingPartner) excludeNames.push(remainingPartner);
+    html += `
+      <div class="inline-picker">
+        <h3>Wicket! Select new ${replacingEnd}</h3>
+        ${playerPickerHTML(`New ${replacingEnd}`, inn.battingTeam, excludeNames, "newbat")}
+        <button type="button" class="btn-primary" id="lvConfirmNewBatsman">Confirm</button>
+      </div>
+    `;
+  }else if(inn.needsNewBowler){
+    html += `
+      <div class="inline-picker">
+        <h3>Over complete — select next bowler</h3>
+        ${bowlerPickerHTML("Bowler", inn, inn.bowlingTeam, inn.previousBowlerName ? [inn.previousBowlerName] : [], "newbowl")}
+        <button type="button" class="btn-primary" id="lvConfirmNewBowler">Confirm</button>
+      </div>
+    `;
+  }else{
+    html += `
+      <div class="live-mini-row">
+        <div class="mini-card">
+          <div class="mc-label">Batting</div>
+          <div class="mc-line on-strike"><span>${escapeHtml(striker?striker.name:"-")}</span><strong>${striker?striker.runs:0} (${striker?striker.balls:0})</strong></div>
+          <div class="mc-line"><span>${escapeHtml(nonStriker?nonStriker.name:"-")}</span><strong>${nonStriker?nonStriker.runs:0} (${nonStriker?nonStriker.balls:0})</strong></div>
+        </div>
+        <div class="mini-card">
+          <div class="mc-label">Bowling</div>
+          <div class="mc-line"><span>${escapeHtml(bowler?bowler.name:"-")}</span><strong>${bowler?bowler.wickets:0}/${bowler?bowler.runs:0} (${bowler?oversDisplay(bowler.ballsBowled):"0.0"})</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎯 Bowlers Used &middot; ${escapeHtml(inn.bowlingTeamName)}</h3>
+        <table class="view-table">
+          <thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+          <tbody>
+            ${inn.bowlers.map(b=>{
+              const oversBowled = b.ballsBowled/6;
+              const econ = oversBowled>0 ? (b.runs/oversBowled) : 0;
+              const isCurrent = b.name === inn.bowlerName;
+              return `<tr${isCurrent?' style="background:var(--blue-pale);"':''}>
+                <td class="name-cell">${escapeHtml(b.name)}${isCurrent?' <span style="color:var(--primary);font-weight:400;">(current)</span>':''}</td>
+                <td>${oversDisplay(b.ballsBowled)}</td>
+                <td>${b.runs}</td>
+                <td><strong>${b.wickets}</strong></td>
+                <td>${fmt(econ)}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card over-strip-wrap">
+        <div class="over-strip-label">This over</div>
+        <div class="over-strip">
+          ${inn.currentOver.length ? inn.currentOver.map(s=>`<div class="ball-chip ${ballChipClass(s)}">${s}</div>`).join("") : '<span style="color:var(--ink-soft);font-style:italic;font-size:13px;">No balls bowled yet</span>'}
+        </div>
+        <div class="overs-history">
+          ${inn.oversHistory.map((ov,i)=>`<div class="oh-row"><b>Over ${i+1}:</b> ${ov.join(" ")}</div>`).join("")}
+        </div>
+      </div>
+    `;
+
+    if(inn.pendingExtra){
+      const labelMap = {Wd:"Wide", Nb:"No Ball", By:"Byes"};
+      html += `
+        <div class="card">
+          <h3>${labelMap[inn.pendingExtra]} &mdash; add runs</h3>
+          <div class="score-btn-grid">
+            <button type="button" class="score-btn" data-pending-run="0">0</button>
+            <button type="button" class="score-btn" data-pending-run="1">1</button>
+            <button type="button" class="score-btn" data-pending-run="2">2</button>
+            <button type="button" class="score-btn" data-pending-run="3">3</button>
+            <button type="button" class="score-btn" data-pending-run="4">4</button>
+            <button type="button" class="score-btn" data-pending-run="5">5</button>
+            <button type="button" class="score-btn run-6" data-pending-run="6">6</button>
+          </div>
+          <div class="live-actions">
+            <button type="button" id="lvCancelExtraBtn">Cancel</button>
+          </div>
+        </div>
+      `;
+    }else if(inn.pendingWicket){
+      if(inn.pendingWicket.stage === "type"){
+        html += `
+          <div class="card">
+            <h3>Wicket &mdash; how out?</h3>
+            <div class="score-btn-grid" style="grid-template-columns:repeat(2,1fr);">
+              <button type="button" class="score-btn wicket-btn" data-wtype="Bowled">Bowled</button>
+              <button type="button" class="score-btn wicket-btn" data-wtype="Caught">Caught</button>
+              <button type="button" class="score-btn wicket-btn" data-wtype="Run Out">Run Out</button>
+              <button type="button" class="score-btn wicket-btn" data-wtype="Other">Other</button>
+            </div>
+            <div class="live-actions">
+              <button type="button" id="lvCancelWicketBtn">Cancel</button>
+            </div>
+          </div>
+        `;
+      }else if(inn.pendingWicket.stage === "runout_runs"){
+        html += `
+          <div class="card">
+            <h3>Run Out &mdash; runs completed before the run out?</h3>
+            <div class="score-btn-grid">
+              <button type="button" class="score-btn" data-runout-runs="0">0</button>
+              <button type="button" class="score-btn" data-runout-runs="1">1</button>
+              <button type="button" class="score-btn" data-runout-runs="2">2</button>
+              <button type="button" class="score-btn" data-runout-runs="3">3</button>
+            </div>
+            <div class="live-actions">
+              <button type="button" id="lvCancelWicketBtn">Cancel</button>
+            </div>
+          </div>
+        `;
+      }else if(inn.pendingWicket.stage === "runout_end"){
+        const runsChosen = inn.pendingWicket.runs || 0;
+        html += `
+          <div class="card">
+            <h3>Run Out (+${runsChosen} run${runsChosen===1?"":"s"}) &mdash; who's out?</h3>
+            <div class="score-btn-grid" style="grid-template-columns:repeat(2,1fr);">
+              <button type="button" class="score-btn wicket-btn" data-runout-end="striker">${escapeHtml(inn.strikerName||"Striker")} (striker)</button>
+              <button type="button" class="score-btn wicket-btn" data-runout-end="nonstriker">${escapeHtml(inn.nonStrikerName||"Non-striker")} (non-striker)</button>
+            </div>
+            <div class="live-actions">
+              <button type="button" id="lvCancelWicketBtn">Cancel</button>
+            </div>
+          </div>
+        `;
+      }else if(inn.pendingWicket.stage === "othertext"){
+        html += `
+          <div class="card">
+            <h3>Wicket &mdash; describe dismissal</h3>
+            <div class="field"><input type="text" id="lvWicketOtherText" placeholder="e.g. stumped, hit wicket, LBW"></div>
+            <div class="live-actions">
+              <button type="button" id="lvConfirmWicketOther">Confirm</button>
+              <button type="button" id="lvCancelWicketBtn">Cancel</button>
+            </div>
+          </div>
+        `;
+      }
+    }else{
+      html += `
+        <div class="card">
+          <div class="score-btn-grid">
+            <button type="button" class="score-btn" data-run="0">0</button>
+            <button type="button" class="score-btn" data-run="1">1</button>
+            <button type="button" class="score-btn" data-run="2">2</button>
+            <button type="button" class="score-btn" data-run="3">3</button>
+            <button type="button" class="score-btn run-4" data-run="4">4</button>
+            <button type="button" class="score-btn" data-run="5">5</button>
+            <button type="button" class="score-btn run-6" data-run="6">6</button>
+            <button type="button" class="score-btn extra-btn" data-extra="Wd">Wide</button>
+            <button type="button" class="score-btn extra-btn" data-extra="Nb">No ball</button>
+            <button type="button" class="score-btn extra-btn" data-extra="By">Byes</button>
+            <button type="button" class="score-btn wicket-btn" data-wicket="1">WICKET</button>
+          </div>
+          <div class="live-actions">
+            <button type="button" id="lvSwapBtn">🔄 Swap batsmen</button>
+            <button type="button" id="lvViewScorecardBtn">📋 Scorecard</button>
+            <button type="button" id="lvUndoBtn">↶ Undo</button>
+            <button type="button" id="lvEndInningsBtn">End innings</button>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  stage.innerHTML = html;
+
+  if(inn.needsNewBatsman){
+    $("lvConfirmNewBatsman").addEventListener("click", ()=>{
+      const name = $("lvPick_newbat").value.trim();
+      if(!name){ alert("Enter a batsman name."); return; }
+      findOrCreateBatsman(inn, name);
+      if(inn.strikerName === inn.dismissedBatsmanName){
+        inn.strikerName = name;
+      }else{
+        inn.nonStrikerName = name;
+      }
+      inn.dismissedBatsmanName = null;
+      inn.needsNewBatsman = false;
+      renderLiveScoring();
+    });
+  }else if(inn.needsNewBowler){
+    wireBowlerPicker("newbowl");
+    $("lvConfirmNewBowler").addEventListener("click", ()=>{
+      const name = $("lvPick_newbowl").value.trim();
+      if(!name){ alert("Enter or select a bowler name."); return; }
+      if(inn.previousBowlerName && name === inn.previousBowlerName){
+        alert(`${name} bowled the last over and cannot bowl consecutive overs. Please pick a different bowler.`);
+        return;
+      }
+      findOrCreateBowler(inn, name);
+      inn.bowlerName = name;
+      inn.needsNewBowler = false;
+      renderLiveScoring();
+    });
+  }else if(inn.pendingExtra){
+    document.querySelectorAll("#liveScoringStage [data-pending-run]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const r = parseInt(btn.dataset.pendingRun,10);
+        if(inn.pendingExtra==="Wd") scoreWide(r);
+        else if(inn.pendingExtra==="Nb") scoreNoBall(r);
+        else if(inn.pendingExtra==="By") scoreByes(r);
+      });
+    });
+    $("lvCancelExtraBtn").addEventListener("click", ()=>{
+      inn.pendingExtra = null;
+      renderLiveScoring();
+    });
+  }else if(inn.pendingWicket){
+    if(inn.pendingWicket.stage === "type"){
+      document.querySelectorAll("#liveScoringStage [data-wtype]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const type = btn.dataset.wtype;
+          if(type === "Run Out"){
+            inn.pendingWicket = {stage:"runout_runs"};
+            renderLiveScoring();
+          }else if(type === "Other"){
+            inn.pendingWicket = {stage:"othertext"};
+            renderLiveScoring();
+          }else{
+            inn.pendingWicket = null;
+            scoreWicket(inn.strikerName, type, true, 0);
+          }
+        });
+      });
+      $("lvCancelWicketBtn").addEventListener("click", ()=>{
+        inn.pendingWicket = null;
+        renderLiveScoring();
+      });
+    }else if(inn.pendingWicket.stage === "runout_runs"){
+      document.querySelectorAll("#liveScoringStage [data-runout-runs]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const r = parseInt(btn.dataset.runoutRuns,10) || 0;
+          inn.pendingWicket = {stage:"runout_end", runs:r};
+          renderLiveScoring();
+        });
+      });
+      $("lvCancelWicketBtn").addEventListener("click", ()=>{
+        inn.pendingWicket = null;
+        renderLiveScoring();
+      });
+    }else if(inn.pendingWicket.stage === "runout_end"){
+      document.querySelectorAll("#liveScoringStage [data-runout-end]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const end = btn.dataset.runoutEnd;
+          const name = end === "striker" ? inn.strikerName : inn.nonStrikerName;
+          const runs = inn.pendingWicket.runs || 0;
+          inn.pendingWicket = null;
+          scoreWicket(name, "Run Out", false, runs);
+        });
+      });
+      $("lvCancelWicketBtn").addEventListener("click", ()=>{
+        inn.pendingWicket = null;
+        renderLiveScoring();
+      });
+    }else if(inn.pendingWicket.stage === "othertext"){
+      $("lvConfirmWicketOther").addEventListener("click", ()=>{
+        const val = $("lvWicketOtherText").value.trim() || "Out";
+        inn.pendingWicket = null;
+        scoreWicket(inn.strikerName, val, true, 0);
+      });
+      $("lvCancelWicketBtn").addEventListener("click", ()=>{
+        inn.pendingWicket = null;
+        renderLiveScoring();
+      });
+    }
+  }else{
+    document.querySelectorAll("#liveScoringStage .score-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        if(btn.dataset.run !== undefined) scoreRun(parseInt(btn.dataset.run,10));
+        else if(btn.dataset.extra){
+          inn.pendingExtra = btn.dataset.extra;
+          renderLiveScoring();
+        }
+        else if(btn.dataset.wicket){
+          inn.pendingWicket = {stage:"type"};
+          renderLiveScoring();
+        }
+      });
+    });
+    $("lvSwapBtn").addEventListener("click", ()=>{
+      pushUndoSnapshot();
+      swapStrike(inn);
+      renderLiveScoring();
+    });
+    $("lvViewScorecardBtn").addEventListener("click", showLiveFullScorecard);
+    $("lvUndoBtn").addEventListener("click", undoLastBall);
+    $("lvEndInningsBtn").addEventListener("click", ()=>{
+      if(confirm("End this innings now?")) endInnings();
+    });
+  }
+}
+
+function swapStrike(inn){
+  const t = inn.strikerName;
+  inn.strikerName = inn.nonStrikerName;
+  inn.nonStrikerName = t;
+}
+
+function afterBall(inn){
+  // over complete?
+  if(inn.legalBalls>0 && inn.legalBalls%6===0){
+    inn.oversHistory.push(inn.currentOver);
+    inn.currentOver = [];
+    swapStrike(inn);
+    inn.previousBowlerName = inn.bowlerName;
+    inn.needsNewBowler = true;
+  }
+  checkInningsEnd(inn);
+  renderLiveScoring();
+}
+
+/* ---------- undo ---------- */
+function pushUndoSnapshot(){
+  if(!live) return;
+  const inn = currentInnings();
+  const clone = JSON.parse(JSON.stringify(inn));
+  clone.pendingExtra = null; // undo should always land back on a clean, non-picker state
+  clone.pendingWicket = null;
+  if(!live.undoStack) live.undoStack = [];
+  live.undoStack.push(JSON.stringify(clone));
+  if(live.undoStack.length > 30) live.undoStack.shift();
+}
+
+function undoLastBall(){
+  if(!live || !live.undoStack || live.undoStack.length === 0){
+    alert("Nothing to undo.");
+    return;
+  }
+  const restored = JSON.parse(live.undoStack.pop());
+  if(live.inningsIndex === 1) live.innings1 = restored; else live.innings2 = restored;
+  renderLiveScoring();
+}
+
+/* ---------- ball scoring ---------- */
+function scoreRun(run){
+  pushUndoSnapshot();
+  const inn = currentInnings();
+  const striker = findOrCreateBatsman(inn, inn.strikerName);
+  const bowler = findOrCreateBowler(inn, inn.bowlerName);
+
+  striker.runs += run;
+  striker.balls += 1;
+  if(run===4) striker.fours += 1;
+  if(run===6) striker.sixes += 1;
+  bowler.runs += run;
+  bowler.ballsBowled += 1;
+  inn.totalRuns += run;
+  inn.legalBalls += 1;
+  inn.currentOver.push(String(run));
+
+  if(run % 2 === 1) swapStrike(inn);
+  afterBall(inn);
+}
+
+/* Wide: +1 penalty always goes to extras/bowler. Any additional runs (batsmen
+   running, or a rare overthrow) also count as extras, not to the batsman. */
+function scoreWide(extraRuns){
+  pushUndoSnapshot();
+  const inn = currentInnings();
+  const bowler = findOrCreateBowler(inn, inn.bowlerName);
+  const total = 1 + extraRuns;
+  inn.totalRuns += total;
+  inn.extras += total;
+  bowler.runs += total;
+  inn.currentOver.push(extraRuns > 0 ? `Wd+${extraRuns}` : "Wd");
+  if(extraRuns % 2 === 1) swapStrike(inn);
+  inn.pendingExtra = null;
+  renderLiveScoring();
+}
+
+/* No ball: +1 penalty goes to extras. Runs off the bat (if any) are credited
+   to the striker, same as a normal shot, and still count towards the bowler. */
+function scoreNoBall(extraRuns){
+  pushUndoSnapshot();
+  const inn = currentInnings();
+  const striker = findOrCreateBatsman(inn, inn.strikerName);
+  const bowler = findOrCreateBowler(inn, inn.bowlerName);
+  const total = 1 + extraRuns;
+  inn.totalRuns += total;
+  inn.extras += 1;
+  bowler.runs += total;
+  if(extraRuns > 0){
+    striker.runs += extraRuns;
+    if(extraRuns === 4) striker.fours += 1;
+    if(extraRuns === 6) striker.sixes += 1;
+  }
+  inn.currentOver.push(extraRuns > 0 ? `Nb+${extraRuns}` : "Nb");
+  if(extraRuns % 2 === 1) swapStrike(inn);
+  inn.pendingExtra = null;
+  renderLiveScoring();
+}
+
+/* Byes: a legal delivery, runs go to extras (not the striker, not the bowler's
+   figures), and the over progresses as usual. */
+function scoreByes(byeRuns){
+  pushUndoSnapshot();
+  const inn = currentInnings();
+  const striker = findOrCreateBatsman(inn, inn.strikerName);
+  const bowler = findOrCreateBowler(inn, inn.bowlerName);
+  striker.balls += 1;
+  bowler.ballsBowled += 1;
+  inn.totalRuns += byeRuns;
+  inn.extras += byeRuns;
+  inn.legalBalls += 1;
+  inn.currentOver.push(`B${byeRuns}`);
+  if(byeRuns % 2 === 1) swapStrike(inn);
+  inn.pendingExtra = null;
+  afterBall(inn);
+}
+
+/* Wicket: dismissedName is whichever batsman (striker or non-striker) is out.
+   howOut is a short description (Bowled / Caught / Run Out / custom text).
+   creditBowler controls whether the bowler's wickets tally increases — run
+   outs are not credited to the bowler, per normal scoring convention.
+   runsBeforeOut is used for run outs where the batsmen complete 1-3 runs
+   before the wicket falls: those runs go to the striker's tally, the total,
+   and the bowler's runs conceded, just like a normal delivery. */
+function scoreWicket(dismissedName, howOut, creditBowler, runsBeforeOut){
+  runsBeforeOut = runsBeforeOut || 0;
+  pushUndoSnapshot();
+  const inn = currentInnings();
+  const striker = findOrCreateBatsman(inn, inn.strikerName);
+  const dismissed = findOrCreateBatsman(inn, dismissedName);
+  const bowler = findOrCreateBowler(inn, inn.bowlerName);
+
+  if(runsBeforeOut > 0){
+    striker.runs += runsBeforeOut;
+    if(runsBeforeOut === 4) striker.fours += 1;
+    if(runsBeforeOut === 6) striker.sixes += 1;
+    bowler.runs += runsBeforeOut;
+    inn.totalRuns += runsBeforeOut;
+  }
+
+  dismissed.out = true;
+  dismissed.howOut = howOut || "";
+  if(dismissedName === inn.strikerName){
+    dismissed.balls += 1;
+  }else{
+    // run out at the non-striker's end: the striker still faced the ball
+    striker.balls += 1;
+  }
+  bowler.ballsBowled += 1;
+  if(creditBowler) bowler.wickets += 1;
+  inn.totalWickets += 1;
+  inn.legalBalls += 1;
+  inn.currentOver.push(runsBeforeOut > 0 ? `${runsBeforeOut}+W` : "W");
+  inn.fallOfWickets.push({
+    wicketNum: inn.totalWickets,
+    batsman: dismissedName,
+    howOut: howOut || "",
+    score: inn.totalRuns,
+    overs: oversDisplay(inn.legalBalls)
+  });
+
+  if(inn.totalWickets >= 10){
+    if(inn.legalBalls>0 && inn.legalBalls%6===0){
+      inn.oversHistory.push(inn.currentOver);
+      inn.currentOver = [];
+    }
+    checkInningsEnd(inn);
+    renderLiveScoring();
+    return;
+  }
+
+  inn.dismissedBatsmanName = dismissedName;
+  inn.needsNewBatsman = true;
+  afterBall(inn);
+}
+
+/* Renders a "Fall of Wickets" line like: 1-12 (Karthi, 2.3 ov) • 2-25 (...).
+   Shared by the live in-progress scorecard and the saved match scorecard. */
+function fallOfWicketsHtml(fow){
+  if(!fow || fow.length===0) return "";
+  const items = fow.map(w =>
+  `<strong>${w.wicketNum}-${w.score}</strong> -- ${escapeHtml(w.batsman)} (${w.howOut? `${escapeHtml(w.howOut)}` : ""}) -- (${escapeHtml(w.overs)} ov)`
+).join('<br>');
+  // const items = fow.map(w=>`<strong>${w.wicketNum}-${w.score}</strong> (${escapeHtml(w.batsman)}${w.howOut?` ${escapeHtml(w.howOut)}`:""}, ${escapeHtml(w.overs)} ov)`).join(' &nbsp;&bull;&nbsp; ');
+  return `
+    <div style="margin-top:10px;">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--blue-primary);margin-bottom:6px;">Fall of Wickets</div>
+      <div style="font-size:13px;color:var(--ink);line-height:1.9;">${items}</div>
+    </div>
+  `;
+}
+
+/* ---------- full live scorecard viewer ---------- */
+function liveBattingRows(batsmen){
+  if(!batsmen || batsmen.length===0) return `<tr><td colspan="7" style="text-align:center;color:var(--ink-soft);font-style:italic;">No batting yet</td></tr>`;
+  return batsmen.map(b=>{
+    const sr = b.balls>0 ? (b.runs/b.balls*100) : 0;
+    return `<tr>
+      <td class="name-cell">${escapeHtml(b.name)}${b.howOut?` <span style="color:var(--ink-soft);font-weight:400;">(${escapeHtml(b.howOut)})</span>`:""}</td>
+      <td><strong>${b.runs}</strong></td>
+      <td>${b.balls}</td>
+      <td>${b.fours||0}</td>
+      <td>${b.sixes||0}</td>
+      <td>${fmt(sr)}</td>
+      <td><span class="tag ${b.out?"out":"not"}">${b.out?"OUT":"NOT OUT"}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function liveBowlingRows(bowlers){
+  if(!bowlers || bowlers.length===0) return `<tr><td colspan="5" style="text-align:center;color:var(--ink-soft);font-style:italic;">No bowling yet</td></tr>`;
+  return bowlers.map(b=>{
+    const overs = b.ballsBowled/6;
+    const econ = overs>0 ? (b.runs/overs) : 0;
+    return `<tr>
+      <td class="name-cell">${escapeHtml(b.name)}</td>
+      <td>${oversDisplay(b.ballsBowled)}</td>
+      <td>${b.runs}</td>
+      <td><strong>${b.wickets}</strong></td>
+      <td>${fmt(econ)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function showLiveFullScorecard(){
+  const stage = $("liveScoringStage");
+  let html = "";
+
+  if(live.inningsIndex===2){
+    const inn1 = live.innings1;
+    html += `
+      <div class="card">
+        <h3>🏏 ${escapeHtml(inn1.battingTeamName)} &middot; 1st Innings</h3>
+        <div class="totals-line">Total: <span>${inn1.totalRuns}/${inn1.totalWickets}</span> (${oversDisplay(inn1.legalBalls)} ov) &middot; extras ${inn1.extras}</div>
+        <table class="view-table">
+          <thead><tr><th>Batsman</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th><th>Status</th></tr></thead>
+          <tbody>${liveBattingRows(inn1.batsmen)}</tbody>
+        </table>
+        ${fallOfWicketsHtml(inn1.fallOfWickets)}
+        <h3 style="margin-top:14px;">🎯 ${escapeHtml(inn1.bowlingTeamName)} Bowling</h3>
+        <table class="view-table">
+          <thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+          <tbody>${liveBowlingRows(inn1.bowlers)}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  const inn = currentInnings();
+  html += `
+    <div class="card">
+      <h3>🏏 ${escapeHtml(inn.battingTeamName)} &middot; ${live.inningsIndex===1?"1st":"2nd"} Innings (in progress)</h3>
+      <div class="totals-line">Total: <span>${inn.totalRuns}/${inn.totalWickets}</span> (${oversDisplay(inn.legalBalls)} ov) &middot; extras ${inn.extras}</div>
+      <table class="view-table">
+        <thead><tr><th>Batsman</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th><th>Status</th></tr></thead>
+        <tbody>${liveBattingRows(inn.batsmen)}</tbody>
+      </table>
+      ${fallOfWicketsHtml(inn.fallOfWickets)}
+      <h3 style="margin-top:14px;">🎯 ${escapeHtml(inn.bowlingTeamName)} Bowling</h3>
+      <table class="view-table">
+        <thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+        <tbody>${liveBowlingRows(inn.bowlers)}</tbody>
+      </table>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-primary" id="lvBackToScoringBtn">◀ Back to Scoring</button>
+    </div>
+  `;
+
+  stage.innerHTML = html;
+  $("lvBackToScoringBtn").addEventListener("click", renderLiveScoring);
+}
+
+function checkInningsEnd(inn){
+  if(inn.done) return;
+  const oversDone = inn.legalBalls >= live.oversLimit*6;
+  const allOut = inn.totalWickets >= 10;
+  let targetReached = false;
+  if(live.inningsIndex===2){
+    targetReached = inn.totalRuns > live.innings1.totalRuns;
+  }
+  if(oversDone || allOut || targetReached){
+    inn.done = true;
+    if(live.inningsIndex===1){
+      setTimeout(()=>{ startSecondInnings(); }, 50);
+    }else{
+      setTimeout(()=>{ finishMatch(); }, 50);
+    }
+  }
+}
+
+function endInnings(){
+  const inn = currentInnings();
+  inn.done = true;
+  if(live.inningsIndex===1){
+    startSecondInnings();
+  }else{
+    finishMatch();
+  }
+}
+
+function startSecondInnings(){
+  const team2Bat = live.innings1.bowlingTeam;
+  const team2Bowl = live.innings1.battingTeam;
+  live.innings2 = newInningsState(
+    team2Bat, team2Bowl,
+    team2Bat==="our" ? "Dynamic CC" : live.opponent,
+    team2Bowl==="our" ? "Dynamic CC" : live.opponent
+  );
+  live.inningsIndex = 2;
+  live.undoStack = [];
+  showInningsSetup(2);
+}
+
+function inningsOversValue(inn){
+  return parseFloat(oversDisplay(inn.legalBalls));
+}
+
+function finishMatch(){
+  const inn1 = live.innings1;
+  const inn2 = live.innings2;
+
+  const ourInnings = inn1.battingTeam==="our" ? inn1 : inn2;
+  const oppInnings = inn1.battingTeam==="our" ? inn2 : inn1;
+
+  const ourRuns = ourInnings.totalRuns;
+  const oppRuns = oppInnings.totalRuns;
+  let result = "";
+  if(ourRuns === oppRuns){
+    result = "Match tied";
+  }else{
+    const ourWon = ourRuns > oppRuns;
+    const winnerName = ourWon ? "Dynamic CC" : live.opponent;
+    const winnerBattingSecond = ourWon ? (ourInnings===live.innings2) : (oppInnings===live.innings2);
+    if(winnerBattingSecond){
+      const winnerInn = ourWon ? ourInnings : oppInnings;
+      const wicketsLeft = 10 - winnerInn.totalWickets;
+      result = `${winnerName} won by ${wicketsLeft} wicket${wicketsLeft===1?"":"s"}`;
+    }else{
+      const margin = Math.abs(ourRuns - oppRuns);
+      result = `${winnerName} won by ${margin} run${margin===1?"":"s"}`;
+    }
+  }
+
+  const ourBowlSource = (inn1.bowlingTeam==="our") ? inn1 : inn2;
+  const oppBowlSource = (inn1.bowlingTeam==="opp") ? inn1 : inn2;
+
+  const match = {
+    id: Date.now(),
+    date: live.date,
+    opponent: live.opponent,
+    venue: live.venue,
+    result,
+    ourExtras: ourInnings.extras,
+    ourOvers: inningsOversValue(ourInnings),
+    oppExtras: oppInnings.extras,
+    oppOvers: inningsOversValue(oppInnings),
+    ourBatting: ourInnings.batsmen.map(b=>({player:b.name, runs:b.runs, balls:b.balls, fours:b.fours, sixes:b.sixes, out:b.out, howOut:b.howOut||""})),
+    oppBatting: oppInnings.batsmen.map(b=>({player:b.name, runs:b.runs, balls:b.balls, fours:b.fours, sixes:b.sixes, out:b.out, howOut:b.howOut||""})),
+    ourFallOfWickets: ourInnings.fallOfWickets || [],
+    oppFallOfWickets: oppInnings.fallOfWickets || [],
+    // our bowlers bowled during the opponent's innings, and vice versa
+    ourBowling: ourBowlSource.bowlers.map(b=>({player:b.name, overs:inningsOversValue({legalBalls:b.ballsBowled}), maidens:0, runs:b.runs, wickets:b.wickets})),
+    oppBowling: oppBowlSource.bowlers.map(b=>({player:b.name, overs:inningsOversValue({legalBalls:b.ballsBowled}), runs:b.runs, wickets:b.wickets}))
+  };
+
+  matches.push(match);
+  saveMatches();
+  resetLiveSetup();
+  renderScorecard(match.id);
+  switchView("scorecard");
+}
+
+
+(function init(){
+  loadMatches();
+  resetForm();
+  renderMatchList();
+  initExportImport();
+
+  // Restore an in-progress live match (if any) so an accidental page refresh
+  // doesn't wipe out scoring progress.
+  live = loadLiveState();
+  if(live){
+    switchView("live");
+    restoreLiveView();
+  }
+})();
+</script>
+</body>
+</html>
